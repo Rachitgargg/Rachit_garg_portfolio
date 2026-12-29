@@ -1,7 +1,18 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
-import { motion } from "framer-motion";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+} from "react";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+} from "framer-motion";
 import {
   ArrowUpRight,
   Award,
@@ -67,6 +78,15 @@ const CARD_THEME: Record<
   },
 };
 
+/* Accent color of each card's dashed connector path. */
+const CONNECTOR_ACCENT: Record<CardKey, string> = {
+  projects: "#3B82F6",
+  experience: "#6E9B84",
+  leadership: "#C86A4B",
+  about: "#94A3B8",
+  resume: "#D6BE96",
+};
+
 const CARD_SKILLS = [
   "LangGraph",
   "ChromaDB",
@@ -89,6 +109,45 @@ const SKILL_PILL_BG = [
 
 const SPRING = { type: "spring", stiffness: 220, damping: 22 } as const;
 
+const SHADOW_BASE = "0 18px 40px -18px rgba(0, 0, 0, 0.8)";
+const SHADOW_HOVER = "0 34px 68px -22px rgba(0, 0, 0, 0.95)";
+
+const ARROW_NUDGE =
+  "transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5";
+
+/* ---------- Live IST clock ---------- */
+
+function IstClock() {
+  const [time, setTime] = useState<string | null>(null);
+
+  useEffect(() => {
+    let timeout = 0;
+    const formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+
+    const tick = () => {
+      setTime(formatter.format(new Date()));
+      const now = new Date();
+      const msIntoMinute = now.getSeconds() * 1000 + now.getMilliseconds();
+      timeout = window.setTimeout(tick, 60000 - msIntoMinute + 50);
+    };
+
+    tick();
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  return (
+    <span className="inline-flex items-center gap-1.5 tabular-nums">
+      <span>Bangalore, IN ·</span>
+      <span className="text-[#F3EFE9]/80">{time ?? "--:--"} IST</span>
+    </span>
+  );
+}
+
 /* ---------- Card pieces ---------- */
 
 function CardHeader({ card }: { card: CardKey }) {
@@ -110,7 +169,7 @@ function Cue({ color }: { color: string }) {
       style={{ color }}
     >
       Click to explore
-      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+      <ArrowUpRight className={`h-3 w-3 ${ARROW_NUDGE}`} aria-hidden="true" />
     </p>
   );
 }
@@ -149,13 +208,15 @@ function CardBody({ card }: { card: CardKey }) {
 
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {CARD_SKILLS.map((skill, index) => (
-            <li
+            <motion.li
               key={skill}
+              whileHover={{ y: -2, scale: 1.05 }}
+              transition={{ type: "spring", stiffness: 420, damping: 24 }}
               className="rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#F3EFE9]/90"
               style={{ backgroundColor: SKILL_PILL_BG[index % SKILL_PILL_BG.length] }}
             >
               {skill}
-            </li>
+            </motion.li>
           ))}
         </ul>
 
@@ -240,16 +301,21 @@ function CardBody({ card }: { card: CardKey }) {
         />
         <CardHeader card="about" />
         <div className="mt-3 flex items-start gap-4">
-          <div className="w-[96px] shrink-0 -rotate-2 bg-[#F3EFE9] p-1.5 pb-4 shadow-[0_10px_20px_-10px_rgba(0,0,0,0.8)]">
+          <motion.div
+            initial={{ rotate: -2 }}
+            whileHover={{ rotate: 0, scale: 1.03 }}
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            className="w-[96px] shrink-0 bg-[#F3EFE9] p-1.5 pb-4 shadow-[0_10px_20px_-10px_rgba(0,0,0,0.8)]"
+          >
             <AboutPhoto className="aspect-square w-full" sizes="96px" />
-          </div>
+          </motion.div>
           <p className="line-clamp-5 text-xs leading-relaxed text-[#F3EFE9]/75">
             {about.bio[0]}
           </p>
         </div>
         <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#B85D43]/70 bg-[#B85D43]/15 px-3 py-1 font-mono text-[10px] text-[#F3EFE9]">
           Read full story
-          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+          <ArrowUpRight className={`h-3 w-3 ${ARROW_NUDGE}`} aria-hidden="true" />
         </p>
       </>
     );
@@ -272,7 +338,7 @@ function CardBody({ card }: { card: CardKey }) {
       <p className="mt-3 text-[14px] font-medium leading-snug tracking-tight text-[#F3EFE9]">
         Download CV / Full Resume PDF
         <ArrowUpRight
-          className="ml-1 inline h-3.5 w-3.5 text-[#D6BE96]"
+          className={`ml-1 inline h-3.5 w-3.5 text-[#D6BE96] ${ARROW_NUDGE}`}
           aria-hidden="true"
         />
       </p>
@@ -331,21 +397,165 @@ const DESK_CARDS: DeskCard[] = [
 ];
 
 const cardBase =
-  "group absolute cursor-pointer rounded-[10px] border border-[rgba(243,239,233,0.14)] p-5 text-left shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] outline-none focus-visible:ring-2 focus-visible:ring-[#7DA6FF]";
+  "group absolute cursor-pointer rounded-[10px] border border-[rgba(243,239,233,0.14)] p-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#7DA6FF]";
+
+type DesktopCardProps = {
+  def: DeskCard;
+  onOpen: (section: SectionKey) => void;
+  onHoverChange: (card: CardKey | null) => void;
+  registerRef: (card: CardKey, el: HTMLElement | null) => void;
+};
+
+function DesktopCard({
+  def,
+  onOpen,
+  onHoverChange,
+  registerRef,
+}: DesktopCardProps) {
+  const theme = CARD_THEME[def.card];
+
+  // Cursor-following spotlight sheen
+  const spotX = useMotionValue(50);
+  const spotY = useMotionValue(50);
+  const spotOpacity = useSpring(0, { stiffness: 170, damping: 22 });
+  const spotlight = useMotionTemplate`radial-gradient(240px circle at ${spotX}% ${spotY}%, rgba(255,255,255,0.16), transparent 72%)`;
+
+  const handleMove = (event: ReactMouseEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    spotX.set(((event.clientX - rect.left) / rect.width) * 100);
+    spotY.set(((event.clientY - rect.top) / rect.height) * 100);
+  };
+
+  const hoverProps = {
+    onHoverStart: () => {
+      onHoverChange(def.card);
+      spotOpacity.set(1);
+    },
+    onHoverEnd: () => {
+      onHoverChange(null);
+      spotOpacity.set(0);
+    },
+    onFocus: () => onHoverChange(def.card),
+    onBlur: () => {
+      onHoverChange(null);
+      spotOpacity.set(0);
+    },
+    onMouseMove: handleMove,
+  };
+
+  const content = (
+    <>
+      <motion.span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 rounded-[10px]"
+        style={{ background: spotlight, opacity: spotOpacity }}
+      />
+      <div className="relative z-10">
+        <CardBody card={def.card} />
+      </div>
+    </>
+  );
+
+  if (def.card === "resume") {
+    return (
+      <motion.a
+        ref={(el) => registerRef("resume", el)}
+        href={RESUME_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Download CV / Full Resume PDF"
+        {...hoverProps}
+        initial={{ opacity: 0, y: 30, rotate: def.rotate }}
+        animate={{
+          opacity: 1,
+          y: 0,
+          rotate: def.rotate,
+          boxShadow: SHADOW_BASE,
+        }}
+        whileHover={{
+          rotate: 0,
+          scale: 1.025,
+          y: -6,
+          zIndex: 40,
+          boxShadow: SHADOW_HOVER,
+        }}
+        whileTap={{ scale: 0.985 }}
+        transition={{ ...SPRING, delay: def.delay }}
+        style={{ backgroundColor: theme.bg }}
+        className={`${cardBase} ${def.className}`}
+      >
+        {content}
+      </motion.a>
+    );
+  }
+
+  return (
+    <motion.button
+      ref={(el) => registerRef(def.card, el)}
+      type="button"
+      onClick={() => def.section && onOpen(def.section)}
+      aria-haspopup="dialog"
+      aria-label={`Open ${theme.title}`}
+      {...hoverProps}
+      initial={{ opacity: 0, y: 30, rotate: def.rotate }}
+      animate={{
+        opacity: 1,
+        y: 0,
+        rotate: def.rotate,
+        boxShadow: SHADOW_BASE,
+      }}
+      whileHover={{
+        rotate: 0,
+        scale: 1.025,
+        y: -6,
+        zIndex: 40,
+        boxShadow: SHADOW_HOVER,
+      }}
+      whileTap={{ scale: 0.985 }}
+      transition={{ ...SPRING, delay: def.delay }}
+      style={{ backgroundColor: theme.bg }}
+      className={`${cardBase} ${def.className}`}
+    >
+      {content}
+    </motion.button>
+  );
+}
+
+/* ---------- Draggable stickers ---------- */
 
 function Sticker({
   className,
+  rotate,
+  resetKey,
   children,
 }: {
   className: string;
+  rotate: number;
+  resetKey: number;
   children: ReactNode;
 }) {
+  // Springs let the sticker snap back to its resting spot with a bounce.
+  const x = useSpring(0, { stiffness: 380, damping: 17, mass: 0.6 });
+  const y = useSpring(0, { stiffness: 380, damping: 17, mass: 0.6 });
+  const mounted = useRef(false);
+
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    x.set(0);
+    y.set(0);
+  }, [resetKey, x, y]);
+
   return (
     <motion.div
       drag
       dragMomentum={false}
-      whileDrag={{ scale: 1.08, zIndex: 60 }}
+      style={{ x, y, rotate }}
+      whileDrag={{ scale: 1.1, zIndex: 60 }}
       whileHover={{ scale: 1.04 }}
+      transition={{ type: "spring", stiffness: 320, damping: 20 }}
       className={`absolute z-30 cursor-grab touch-none select-none shadow-[0_10px_20px_-8px_rgba(0,0,0,0.7)] active:cursor-grabbing ${className}`}
     >
       {children}
@@ -353,15 +563,182 @@ function Sticker({
   );
 }
 
+/* ---------- Background ephemera ---------- */
+
+type EphemeraMark = {
+  kind: "cross" | "sparkle";
+  left: string;
+  top: string;
+  size: number;
+  opacity: number;
+  color?: string;
+};
+
+const EPHEMERA: EphemeraMark[] = [
+  { kind: "cross", left: "11%", top: "44%", size: 12, opacity: 0.14 },
+  { kind: "sparkle", left: "29%", top: "57%", size: 12, opacity: 0.22, color: "#D4A359" },
+  { kind: "cross", left: "44%", top: "11%", size: 11, opacity: 0.12 },
+  { kind: "sparkle", left: "57%", top: "85%", size: 10, opacity: 0.18 },
+  { kind: "cross", left: "68%", top: "45%", size: 12, opacity: 0.14 },
+  { kind: "sparkle", left: "90%", top: "42%", size: 13, opacity: 0.2, color: "#D4A359" },
+  { kind: "cross", left: "8%", top: "79%", size: 11, opacity: 0.12 },
+  { kind: "sparkle", left: "23%", top: "8%", size: 9, opacity: 0.16 },
+  { kind: "cross", left: "94%", top: "12%", size: 12, opacity: 0.13 },
+  { kind: "sparkle", left: "62%", top: "15%", size: 11, opacity: 0.2, color: "#D4A359" },
+  { kind: "cross", left: "77%", top: "88%", size: 11, opacity: 0.12 },
+  { kind: "sparkle", left: "39%", top: "90%", size: 9, opacity: 0.15 },
+];
+
+function EphemeraMarkView({ mark }: { mark: EphemeraMark }) {
+  if (mark.kind === "cross") {
+    return (
+      <span
+        aria-hidden="true"
+        className="absolute block"
+        style={{
+          left: mark.left,
+          top: mark.top,
+          width: mark.size,
+          height: mark.size,
+          opacity: mark.opacity,
+        }}
+      >
+        <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-[#F3EFE9]" />
+        <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-[#F3EFE9]" />
+      </span>
+    );
+  }
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      className="absolute"
+      style={{
+        left: mark.left,
+        top: mark.top,
+        width: mark.size,
+        height: mark.size,
+        opacity: mark.opacity,
+        color: mark.color ?? "#F3EFE9",
+      }}
+    >
+      <path
+        d="M8 0.6 L9.4 6.6 L15.4 8 L9.4 9.4 L8 15.4 L6.6 9.4 L0.6 8 L6.6 6.6 Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+type ConnectorPath = { card: CardKey; d: string };
+
 /* ---------- Desk playground ---------- */
 
 export default function DeskPlayground() {
   const [active, setActive] = useState<SectionKey | null>(null);
   const [resetKey, setResetKey] = useState(0);
+  const [hoveredCard, setHoveredCard] = useState<CardKey | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Partial<Record<CardKey, HTMLElement | null>>>({});
+  const [connectors, setConnectors] = useState<{
+    w: number;
+    h: number;
+    paths: ConnectorPath[];
+  } | null>(null);
+
+  // Mouse-driven parallax drift for the background ephemera layer.
+  const driftXRaw = useMotionValue(0);
+  const driftYRaw = useMotionValue(0);
+  const driftX = useSpring(driftXRaw, { stiffness: 60, damping: 20, mass: 0.6 });
+  const driftY = useSpring(driftYRaw, { stiffness: 60, damping: 20, mass: 0.6 });
+
+  const handleDeskMouseMove = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (typeof window === "undefined") return;
+    const nx = event.clientX / window.innerWidth - 0.5;
+    const ny = event.clientY / window.innerHeight - 0.5;
+    driftXRaw.set(nx * 14); // about ±7px
+    driftYRaw.set(ny * 12); // about ±6px
+  };
+
+  // Measure cards and headline so connector curves land on real elements.
+  useEffect(() => {
+    let raf = 0;
+
+    const measure = () => {
+      const title = titleRef.current;
+      if (!title) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const tr = title.getBoundingClientRect();
+      const cx = tr.left + tr.width / 2;
+      const cy = tr.top + tr.height / 2;
+      const f = (n: number) => n.toFixed(1);
+      const paths: ConnectorPath[] = [];
+
+      for (const { card } of DESK_CARDS) {
+        const el = cardRefs.current[card];
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        const tx = r.left + r.width / 2;
+        const ty = r.top + r.height / 2;
+        const dx = tx - cx;
+        const dy = ty - cy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+
+        // Start just outside the headline, end just before the card center.
+        const sx = cx + ux * 130;
+        const sy = cy + uy * 78;
+        const inset = Math.min(90, dist * 0.22);
+        const ex = tx - ux * inset;
+        const ey = ty - uy * inset;
+
+        const vx = ex - sx;
+        const vy = ey - sy;
+        const vlen = Math.hypot(vx, vy) || 1;
+        const bow = vlen * 0.16;
+        const px = (-vy / vlen) * bow;
+        const py = (vx / vlen) * bow;
+        const c1x = sx + vx * 0.3 + px;
+        const c1y = sy + vy * 0.3 + py;
+        const c2x = sx + vx * 0.7 + px;
+        const c2y = sy + vy * 0.7 + py;
+
+        paths.push({
+          card,
+          d: `M ${f(sx)} ${f(sy)} C ${f(c1x)} ${f(c1y)}, ${f(c2x)} ${f(c2y)}, ${f(ex)} ${f(ey)}`,
+        });
+      }
+
+      setConnectors({ w, h, paths });
+    };
+
+    const schedule = () => {
+      window.cancelAnimationFrame(raf);
+      raf = window.requestAnimationFrame(measure);
+    };
+
+    schedule();
+    window.addEventListener("resize", schedule);
+    const t1 = window.setTimeout(schedule, 400);
+    const t2 = window.setTimeout(schedule, 1200);
+    document.fonts?.ready.then(schedule).catch(() => {});
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#141519] text-[#F3EFE9] md:h-screen md:overflow-hidden">
+    <div
+      onMouseMove={handleDeskMouseMove}
+      className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#141519] text-[#F3EFE9] md:h-screen md:overflow-hidden"
+    >
       {/* Texture layers */}
       <div
         aria-hidden="true"
@@ -371,6 +748,110 @@ export default function DeskPlayground() {
         aria-hidden="true"
         className="edge-vignette pointer-events-none fixed inset-0 z-0"
       />
+
+      {/* ---------- Background connectors & ephemera (desktop) ---------- */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden md:block"
+      >
+        {/* Dashed ink connectors, center to each card */}
+        {connectors && connectors.paths.length > 0 && (
+          <svg
+            className="absolute inset-0 h-full w-full"
+            viewBox={`0 0 ${connectors.w} ${connectors.h}`}
+            fill="none"
+          >
+            {connectors.paths.map(({ card, d }, index) => {
+              const isActive = hoveredCard === card;
+              const isDimmed = hoveredCard !== null && !isActive;
+              const accent = CONNECTOR_ACCENT[card];
+              const maskId = `connector-reveal-${card}`;
+              return (
+                <g key={card}>
+                  <mask
+                    id={maskId}
+                    maskUnits="userSpaceOnUse"
+                    x={0}
+                    y={0}
+                    width={connectors.w}
+                    height={connectors.h}
+                  >
+                    <motion.path
+                      d={d}
+                      fill="none"
+                      stroke="#FFFFFF"
+                      strokeWidth={3}
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{
+                        duration: 1.5,
+                        delay: 0.25 + index * 0.12,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  </mask>
+                  <g mask={`url(#${maskId})`}>
+                    <motion.path
+                      d={d}
+                      fill="none"
+                      stroke={isActive ? accent : "rgba(243,239,233,0.22)"}
+                      strokeWidth={isActive ? 1.6 : 1.2}
+                      strokeLinecap="round"
+                      strokeDasharray="5 7"
+                      initial={false}
+                      animate={{
+                        opacity: isDimmed ? 0.28 : 1,
+                        strokeDashoffset: isActive ? [0, -24] : 0,
+                      }}
+                      transition={
+                        isActive
+                          ? {
+                              strokeDashoffset: {
+                                duration: 1.1,
+                                repeat: Infinity,
+                                ease: "linear",
+                              },
+                              opacity: { duration: 0.3 },
+                            }
+                          : {
+                              opacity: { duration: 0.3 },
+                              strokeDashoffset: { duration: 0.3 },
+                            }
+                      }
+                      style={{
+                        filter: isActive
+                          ? `drop-shadow(0 0 4px ${accent}) drop-shadow(0 0 11px ${accent}80)`
+                          : "none",
+                        transition: "filter 0.3s ease",
+                      }}
+                    />
+                  </g>
+                </g>
+              );
+            })}
+          </svg>
+        )}
+
+        {/* Parallax ephemera: crosshairs, sparkles, breathing warm glow */}
+        <motion.div className="absolute inset-0" style={{ x: driftX, y: driftY }}>
+          <div className="absolute left-1/2 top-[46%] h-[480px] w-[720px] -translate-x-1/2 -translate-y-1/2">
+            <motion.div
+              className="h-full w-full rounded-full"
+              style={{
+                background:
+                  "radial-gradient(ellipse at center, rgba(212,163,89,0.16) 0%, rgba(200,138,75,0.07) 38%, transparent 70%)",
+              }}
+              animate={{ opacity: [0.55, 0.9, 0.55], scale: [1, 1.06, 1] }}
+              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </div>
+
+          {EPHEMERA.map((mark, index) => (
+            <EphemeraMarkView key={index} mark={mark} />
+          ))}
+        </motion.div>
+      </div>
 
       {/* Top hairline bar (desktop) */}
       <header className="relative z-20 hidden items-center justify-between border-b border-[rgba(243,239,233,0.14)] px-8 py-3.5 font-mono text-[11px] tracking-wider text-[#9A968E] md:flex">
@@ -386,9 +867,16 @@ export default function DeskPlayground() {
           <span>PORTFOLIO INDEX · 2026–27</span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-2.5 py-1 text-[10px] tracking-wider text-[#F3EFE9]">
             <span
-              className="h-1 w-1 rounded-full bg-[#F3EFE9]"
+              className="relative inline-flex h-1.5 w-1.5 items-center justify-center"
               aria-hidden="true"
-            />
+            >
+              <motion.span
+                className="absolute inline-flex h-1 w-1 w-full rounded-full bg-[#F3EFE9]"
+                animate={{ scale: [1, 2.8], opacity: [0.7, 0] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+              />
+              <span className="relative inline-flex h-1 w-1 rounded-full bg-[#F3EFE9]" />
+            </span>
             ACTIVE
           </span>
           <button
@@ -408,7 +896,10 @@ export default function DeskPlayground() {
         className="relative z-10 mx-auto hidden h-full min-h-0 w-full max-w-[1400px] flex-1 md:block"
       >
         {/* Center focal point */}
-        <div className="pointer-events-none absolute left-1/2 top-[46%] z-10 w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 px-6 text-center">
+        <div
+          ref={titleRef}
+          className="pointer-events-none absolute left-1/2 top-[46%] z-10 w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 px-6 text-center"
+        >
           <p className="mb-4 font-mono text-[10px] tracking-[0.32em] text-[#9A968E]">
             PORTFOLIO INDEX — 2026–27
           </p>
@@ -433,66 +924,39 @@ export default function DeskPlayground() {
         </div>
 
         {/* Cards */}
-        {DESK_CARDS.map(({ card, section, className, rotate, delay }) => {
-          const theme = CARD_THEME[card];
-          const motionProps = {
-            initial: { opacity: 0, y: 30, rotate },
-            animate: { opacity: 1, y: 0, rotate },
-            whileHover: { rotate: 0, scale: 1.03, y: -6, zIndex: 40 },
-            transition: { ...SPRING, delay },
-          };
-
-          if (card === "resume") {
-            return (
-              <motion.a
-                key={card}
-                href={RESUME_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Download CV / Full Resume PDF"
-                {...motionProps}
-                style={{ backgroundColor: theme.bg }}
-                className={`${cardBase} ${className}`}
-              >
-                <CardBody card="resume" />
-              </motion.a>
-            );
-          }
-
-          return (
-            <motion.button
-              key={card}
-              type="button"
-              onClick={() => section && setActive(section)}
-              aria-haspopup="dialog"
-              aria-label={`Open ${CARD_THEME[card].title}`}
-              {...motionProps}
-              style={{ backgroundColor: theme.bg }}
-              className={`${cardBase} ${className}`}
-            >
-              <CardBody card={card} />
-            </motion.button>
-          );
-        })}
+        {DESK_CARDS.map((def) => (
+          <DesktopCard
+            key={def.card}
+            def={def}
+            onOpen={setActive}
+            onHoverChange={setHoveredCard}
+            registerRef={(card, el) => {
+              cardRefs.current[card] = el;
+            }}
+          />
+        ))}
 
         {/* Draggable micro-stickers */}
         <Sticker
-          key={`jts-${resetKey}`}
-          className="left-[29%] top-[16%] -rotate-6 rounded-md bg-[#C8923B] px-3 py-1.5 font-mono text-[10px] font-medium tracking-wider text-[#1B1408]"
+          resetKey={resetKey}
+          rotate={-6}
+          className="left-[29%] top-[16%] rounded-md bg-[#C8923B] px-3 py-1.5 font-mono text-[10px] font-medium tracking-wider text-[#1B1408]"
         >
           2026–27 JTS
         </Sticker>
 
         <Sticker
-          key={`mit-${resetKey}`}
-          className="right-[30%] top-[30%] rotate-[5deg] rounded-md bg-[#D4A359] px-3 py-1.5 font-mono text-[10px] font-medium tracking-wider text-[#221A0A]"
+          resetKey={resetKey}
+          rotate={5}
+          className="right-[30%] top-[30%] rounded-md bg-[#D4A359] px-3 py-1.5 font-mono text-[10px] font-medium tracking-wider text-[#221A0A]"
         >
           MIT MANIPAL
         </Sticker>
 
         <Sticker
-          key={`notes-${resetKey}`}
-          className="graph-paper left-[37%] bottom-[5%] w-[148px] rotate-[3deg] p-2.5 text-[#1C1B18]"
+          resetKey={resetKey}
+          rotate={3}
+          className="graph-paper left-[37%] bottom-[5%] w-[148px] p-2.5 text-[#1C1B18]"
         >
           <p className="font-mono text-[9px] uppercase tracking-wider text-[#1C1B18]/55">
             scratch · notes
@@ -531,7 +995,7 @@ export default function DeskPlayground() {
             transition: { ...SPRING, delay: 0.05 * index },
           };
           const mobileClass =
-            "relative block w-full rounded-2xl border border-[rgba(243,239,233,0.14)] p-5 text-left shadow-[0_16px_34px_-18px_rgba(0,0,0,0.85)] outline-none focus-visible:ring-2 focus-visible:ring-[#7DA6FF]";
+            "group relative block w-full rounded-2xl border border-[rgba(243,239,233,0.14)] p-5 text-left shadow-[0_16px_34px_-18px_rgba(0,0,0,0.85)] outline-none focus-visible:ring-2 focus-visible:ring-[#7DA6FF]";
 
           if (card === "resume") {
             return (
@@ -589,7 +1053,7 @@ export default function DeskPlayground() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-4">
-          <span>Bangalore, India</span>
+          <IstClock />
           <span className="text-[#F3EFE9]/25" aria-hidden="true">
             ·
           </span>

@@ -60,6 +60,23 @@ const LINKEDIN_URL = "https://linkedin.com/in/rachit-garg-073186413";
 const PHONE = "+91 7022959880";
 const PHONE_HREF = "tel:+917022959880";
 
+/* Staggered reveal variants for modal content. */
+const listContainer = {
+  hidden: {},
+  show: {
+    transition: { staggerChildren: 0.06, delayChildren: 0.04 },
+  },
+};
+
+const listItem = {
+  hidden: { opacity: 0, y: 12 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] as const },
+  },
+};
+
 function SubHeading({ children }: { children: React.ReactNode }) {
   return (
     <h3 className="font-mono text-[10px] tracking-[0.22em] text-[#9A968E]">
@@ -77,15 +94,19 @@ function ProjectsBody() {
     <div className="space-y-10">
       <div>
         <SubHeading>SELECTED WORK</SubHeading>
-        <div
+        <motion.div
+          variants={listContainer}
+          initial="hidden"
+          animate="show"
           className="mt-4 divide-y border-y"
           style={{ borderColor: HAIRLINE }}
         >
           {projects.map((project) => {
             const isOpen = open === project.slug;
             return (
-              <article
+              <motion.article
                 key={project.slug}
+                variants={listItem}
                 className="border-[rgba(243,239,233,0.14)]"
               >
                 <button
@@ -184,18 +205,24 @@ function ProjectsBody() {
                     </div>
                   </div>
                 )}
-              </article>
+              </motion.article>
             );
           })}
-        </div>
+        </motion.div>
       </div>
 
       <div>
         <SubHeading>SKILLS &amp; STACK</SubHeading>
-        <div className="mt-4 space-y-5">
+        <motion.div
+          variants={listContainer}
+          initial="hidden"
+          animate="show"
+          className="mt-4 space-y-5"
+        >
           {skills.map((group) => (
-            <div
+            <motion.div
               key={group.category}
+              variants={listItem}
               className="grid gap-2.5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4"
             >
               <p className="font-mono text-[11px] text-[#9A968E] sm:pt-1.5">
@@ -211,9 +238,9 @@ function ProjectsBody() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </div>
   );
@@ -237,10 +264,16 @@ function ExperienceBody() {
           </h3>
           <p className="mt-1 font-mono text-xs text-[#6E9B84]">{entry.org}</p>
 
-          <ul className="mt-5 space-y-3">
+          <motion.ul
+            variants={listContainer}
+            initial="hidden"
+            animate="show"
+            className="mt-5 space-y-3"
+          >
             {entry.highlights.map((highlight) => (
-              <li
+              <motion.li
                 key={highlight}
+                variants={listItem}
                 className="flex gap-3 text-sm leading-relaxed text-[#F3EFE9]/85"
               >
                 <span
@@ -248,9 +281,9 @@ function ExperienceBody() {
                   aria-hidden="true"
                 />
                 <span>{highlight}</span>
-              </li>
+              </motion.li>
             ))}
-          </ul>
+          </motion.ul>
         </article>
       ))}
     </div>
@@ -264,10 +297,16 @@ function LeadershipBody() {
     <div className="space-y-10">
       <div>
         <SubHeading>POSITIONS OF RESPONSIBILITY</SubHeading>
-        <ul className="mt-4 space-y-6">
+        <motion.ul
+          variants={listContainer}
+          initial="hidden"
+          animate="show"
+          className="mt-4 space-y-6"
+        >
           {leadership.map((entry) => (
-            <li
+            <motion.li
               key={`${entry.role}-${entry.org}`}
+              variants={listItem}
               className="border-l border-[rgba(212,163,89,0.4)] pl-4"
             >
               <p className="font-mono text-[10px] tracking-wider text-[#D4A359]">
@@ -282,17 +321,23 @@ function LeadershipBody() {
               <p className="mt-2 text-sm leading-relaxed text-[#F3EFE9]/75">
                 {entry.highlight}
               </p>
-            </li>
+            </motion.li>
           ))}
-        </ul>
+        </motion.ul>
       </div>
 
       <div>
         <SubHeading>ACHIEVEMENTS &amp; HONORS</SubHeading>
-        <ul className="mt-4 space-y-4">
+        <motion.ul
+          variants={listContainer}
+          initial="hidden"
+          animate="show"
+          className="mt-4 space-y-4"
+        >
           {achievements.map((achievement) => (
-            <li
+            <motion.li
               key={achievement.title}
+              variants={listItem}
               className="flex items-start gap-3 rounded-lg border border-[rgba(243,239,233,0.14)] bg-[#F3EFE9]/[0.03] p-4"
             >
               <span
@@ -310,20 +355,24 @@ function LeadershipBody() {
                   {achievement.detail}
                 </p>
               </div>
-            </li>
+            </motion.li>
           ))}
-        </ul>
+        </motion.ul>
       </div>
 
       <div>
         <SubHeading>CERTIFICATIONS</SubHeading>
-        <ul
+        <motion.ul
+          variants={listContainer}
+          initial="hidden"
+          animate="show"
           className="mt-4 divide-y border-y"
           style={{ borderColor: HAIRLINE }}
         >
           {certifications.map((cert) => (
-            <li
+            <motion.li
               key={cert.title}
+              variants={listItem}
               className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
             >
               <div className="min-w-0">
@@ -337,9 +386,9 @@ function LeadershipBody() {
               <span className="shrink-0 font-mono text-[11px] text-[#D4A359]">
                 {cert.date}
               </span>
-            </li>
+            </motion.li>
           ))}
-        </ul>
+        </motion.ul>
       </div>
     </div>
   );
@@ -350,8 +399,16 @@ function LeadershipBody() {
 function AboutBody() {
   return (
     <div className="space-y-9">
-      <div className="grid gap-8 md:grid-cols-[240px_minmax(0,1fr)] md:items-start">
-        <figure className="mx-auto w-full max-w-[230px] -rotate-2 bg-[#F3EFE9] p-2.5 pb-9 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] md:mx-0">
+      <motion.div
+        variants={listContainer}
+        initial="hidden"
+        animate="show"
+        className="grid gap-8 md:grid-cols-[240px_minmax(0,1fr)] md:items-start"
+      >
+        <motion.figure
+          variants={listItem}
+          className="mx-auto w-full max-w-[230px] -rotate-2 bg-[#F3EFE9] p-2.5 pb-9 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] md:mx-0"
+        >
           <AboutPhoto
             className="aspect-[4/5] w-full"
             sizes="(max-width: 768px) 230px, 230px"
@@ -359,39 +416,51 @@ function AboutBody() {
           <figcaption className="mt-2 px-1 font-serif text-sm italic text-[#1C1B18]/80">
             {about.caption}
           </figcaption>
-        </figure>
+        </motion.figure>
 
         <div className="space-y-4">
           {about.bio.map((paragraph) => (
-            <p
+            <motion.p
               key={paragraph}
+              variants={listItem}
               className="text-sm leading-relaxed text-[#F3EFE9]/80"
             >
               {paragraph}
-            </p>
+            </motion.p>
           ))}
         </div>
-      </div>
+      </motion.div>
 
       <div>
         <SubHeading>QUICK FACTS</SubHeading>
-        <ul className="mt-3 flex flex-wrap gap-1.5">
+        <motion.ul
+          variants={listContainer}
+          initial="hidden"
+          animate="show"
+          className="mt-3 flex flex-wrap gap-1.5"
+        >
           {about.quickFacts.map((fact) => (
-            <li
+            <motion.li
               key={fact}
+              variants={listItem}
               className="rounded-full border border-[rgba(185,93,67,0.5)] bg-[#B85D43]/15 px-3 py-1.5 font-mono text-[11px] text-[#F3EFE9]"
             >
               {fact}
-            </li>
+            </motion.li>
           ))}
-        </ul>
+        </motion.ul>
       </div>
 
       <div>
         <SubHeading>EDUCATION</SubHeading>
-        <ul className="mt-4 space-y-7">
+        <motion.ul
+          variants={listContainer}
+          initial="hidden"
+          animate="show"
+          className="mt-4 space-y-7"
+        >
           {education.map((entry) => (
-            <li key={entry.degree}>
+            <motion.li key={entry.degree} variants={listItem}>
               <p className="font-mono text-[10px] tracking-wider text-[#D98A6E]">
                 {entry.period}
               </p>
@@ -404,9 +473,9 @@ function AboutBody() {
               <p className="mt-2 text-sm leading-relaxed text-[#F3EFE9]/75">
                 {entry.focus}
               </p>
-            </li>
+            </motion.li>
           ))}
-        </ul>
+        </motion.ul>
       </div>
     </div>
   );
@@ -425,7 +494,6 @@ function ContactBody() {
       <div className="space-y-3">
         <CopyEmailButton
           className="group flex w-full items-center justify-between gap-4 rounded-xl border border-[rgba(214,190,150,0.4)] bg-[#3A3022]/70 px-4 py-3.5 font-mono text-sm text-[#F3EFE9] hover:border-[#D6BE96]/70 sm:text-base"
-          accentClassName="text-[#D6BE96]"
         />
 
         <a

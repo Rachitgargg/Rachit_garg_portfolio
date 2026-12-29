@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy } from "lucide-react";
 
 export const EMAIL = "gargrachit691@gmail.com";
@@ -14,7 +15,7 @@ type CopyEmailButtonProps = {
 
 export default function CopyEmailButton({
   className = "",
-  accentClassName = "text-[#7DA6FF]",
+  accentClassName = "text-[#8FB7A0]",
   showIcon = true,
 }: CopyEmailButtonProps) {
   const [copied, setCopied] = useState(false);
@@ -34,7 +35,7 @@ export default function CopyEmailButton({
       timerRef.current = window.setTimeout(() => {
         setCopied(false);
         timerRef.current = null;
-      }, 2000);
+      }, 1500);
     } catch {
       // Clipboard blocked: do nothing, the email stays visible.
     }
@@ -50,7 +51,20 @@ export default function CopyEmailButton({
         copied ? accentClassName : ""
       } ${className}`}
     >
-      <span aria-live="polite">{copied ? "Copied ✓" : EMAIL}</span>
+      <span className="relative inline-flex items-center" aria-live="polite">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={copied ? "copied" : "email"}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            className="inline-block whitespace-nowrap"
+          >
+            {copied ? "Copied ✓" : EMAIL}
+          </motion.span>
+        </AnimatePresence>
+      </span>
       {showIcon &&
         (copied ? (
           <Check className="h-3 w-3" aria-hidden="true" />
