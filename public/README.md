@@ -1,4 +1,6 @@
 # Public assets
 
-`resume.pdf` is a placeholder so the Resume link does not 404.
-Replace `public/resume.pdf` with the real resume. Keep the same file name.
+- `resume.pdf` — Rachit Garg's current resume PDF (linked from the Resume card and the mobile bottom bar).
+- `about-photo.jpg` — portrait photo used in the About card and the About sheet.
+
+Replace either file with a new version using the same file name.
