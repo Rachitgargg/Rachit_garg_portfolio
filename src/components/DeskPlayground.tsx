@@ -99,18 +99,19 @@ const CARD_SKILLS = [
   "Linux",
 ];
 
-const SKILL_PILL_BG = [
-  "#2B3A5C",
-  "#2C4A3D",
-  "#4A3A22",
-  "#4A2E22",
-  "#333B4A",
-];
+/* Muted micro-dots for skill pills: cobalt, sage, sand. */
+const SKILL_DOT = ["#7FA0E8", "#8FB8A0", "#D2B07A"];
 
 const SPRING = { type: "spring", stiffness: 220, damping: 22 } as const;
 
-const SHADOW_BASE = "0 18px 40px -18px rgba(0, 0, 0, 0.8)";
-const SHADOW_HOVER = "0 34px 68px -22px rgba(0, 0, 0, 0.95)";
+/* Two-layer cardstock shadow: tight contact + wide ambient. */
+const SHADOW_BASE =
+  "0 6px 12px rgba(0,0,0,0.45), 0 20px 44px rgba(0,0,0,0.55)";
+const SHADOW_HOVER =
+  "0 10px 18px rgba(0,0,0,0.5), 0 32px 64px rgba(0,0,0,0.68)";
+
+/* Slightly brightened muted ink for body text on jewel-toned surfaces. */
+const BODY_INK = "#B5B0A6";
 
 const ARROW_NUDGE =
   "transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5";
@@ -153,8 +154,11 @@ function IstClock() {
 function CardHeader({ card }: { card: CardKey }) {
   const theme = CARD_THEME[card];
   return (
-    <p className="flex items-center gap-2 pr-8 font-mono text-[10px] leading-relaxed tracking-[0.16em]">
-      <span style={{ color: theme.accent === "#A34A28" ? "#D08A6A" : theme.accent }}>
+    <p className="flex items-center gap-2 pr-8 font-sans text-[10px] font-medium leading-relaxed tracking-[0.14em]">
+      <span
+        className="font-mono"
+        style={{ color: theme.accent === "#A34A28" ? "#D08A6A" : theme.accent }}
+      >
         {theme.label}
       </span>
       <span className="text-[#F3EFE9]">{theme.title}</span>
@@ -212,9 +216,13 @@ function CardBody({ card }: { card: CardKey }) {
               key={skill}
               whileHover={{ y: -2, scale: 1.05 }}
               transition={{ type: "spring", stiffness: 420, damping: 24 }}
-              className="rounded-full px-2.5 py-0.5 font-mono text-[10px] text-[#F3EFE9]/90"
-              style={{ backgroundColor: SKILL_PILL_BG[index % SKILL_PILL_BG.length] }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#F3EFE9]/[0.12] bg-[#F3EFE9]/[0.08] px-2.5 py-0.5 font-mono text-[10px] text-[#EAE4D8]"
             >
+              <span
+                aria-hidden="true"
+                className="h-1 w-1 shrink-0 rounded-full"
+                style={{ backgroundColor: SKILL_DOT[index % SKILL_DOT.length] }}
+              />
               {skill}
             </motion.li>
           ))}
@@ -243,10 +251,13 @@ function CardBody({ card }: { card: CardKey }) {
           <p className="text-[15px] font-medium leading-snug tracking-tight text-[#F3EFE9]">
             {entry.org} — {entry.role}
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-[#F3EFE9]/70">
+          <p
+            className="mt-2 text-xs leading-relaxed"
+            style={{ color: BODY_INK }}
+          >
             Linux Administration · Ubuntu &amp; RHEL 9.8
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-[#F3EFE9]/70">
+          <p className="mt-1 text-xs leading-relaxed" style={{ color: BODY_INK }}>
             SSH remote servers, networking &amp; systems
           </p>
           <p className="mt-3 font-mono text-[11px] text-[#C8923B]">
@@ -260,7 +271,7 @@ function CardBody({ card }: { card: CardKey }) {
 
   if (card === "leadership") {
     const lines = [
-      "Joint Technical Secretary (MIT Student Council · 2026–27)",
+      "Joint Technical Secretary (MIT Student Council)",
       "Managing Committee (The Data Alchemists & Finova)",
       "Technical Executive (E-Cell MIT)",
       "TechTatva OC (222 participants)",
@@ -279,9 +290,9 @@ function CardBody({ card }: { card: CardKey }) {
           {lines.map((line) => (
             <li
               key={line}
-              className="flex gap-2 font-mono text-[10px] leading-relaxed text-[#F3EFE9]/80"
+              className="flex gap-2 font-sans text-[11px] leading-relaxed text-[#B5B0A6]"
             >
-              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#D4A359]" />
+              <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[#D4A359]" />
               <span>{line}</span>
             </li>
           ))}
@@ -309,7 +320,7 @@ function CardBody({ card }: { card: CardKey }) {
           >
             <AboutPhoto className="aspect-square w-full" sizes="96px" />
           </motion.div>
-          <p className="line-clamp-5 text-xs leading-relaxed text-[#F3EFE9]/75">
+          <p className="line-clamp-5 text-xs leading-relaxed text-[#B5B0A6]">
             {about.bio[0]}
           </p>
         </div>
@@ -326,7 +337,7 @@ function CardBody({ card }: { card: CardKey }) {
     <>
       <span
         aria-hidden="true"
-        className="absolute -top-3 left-6 h-3 w-24 rounded-t-md border border-b-0 border-[rgba(243,239,233,0.14)] bg-[#3A3022]"
+        className="absolute -top-3 left-6 h-3 w-24 rounded-t-md border border-b-0 border-[#F3EFE9]/10 bg-[#3A3022]"
       />
       <div className="flex items-center justify-between gap-3">
         <CardHeader card="resume" />
@@ -370,7 +381,7 @@ const DESK_CARDS: DeskCard[] = [
   {
     card: "experience",
     section: "experience",
-    className: "right-[2.5%] top-[4%] w-[290px] xl:w-[315px]",
+    className: "right-[3%] top-[5%] w-[290px] xl:w-[315px]",
     rotate: 2,
     delay: 0.12,
   },
@@ -384,20 +395,20 @@ const DESK_CARDS: DeskCard[] = [
   {
     card: "about",
     section: "about",
-    className: "bottom-[21%] right-[4%] w-[265px] xl:w-[285px]",
+    className: "bottom-[23%] right-[5%] w-[265px] xl:w-[285px]",
     rotate: -1.5,
     delay: 0.26,
   },
   {
     card: "resume",
-    className: "bottom-[2%] right-[4%] w-[225px] xl:w-[240px]",
-    rotate: 2,
+    className: "bottom-[2%] right-[5%] w-[225px] xl:w-[240px]",
+    rotate: 1,
     delay: 0.33,
   },
 ];
 
 const cardBase =
-  "group absolute cursor-pointer rounded-[10px] border border-[rgba(243,239,233,0.14)] p-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#7DA6FF]";
+  "group absolute cursor-pointer rounded-[10px] border border-[#F3EFE9]/10 p-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#7DA6FF]";
 
 type DesktopCardProps = {
   def: DeskCard;
@@ -688,9 +699,11 @@ export default function DeskPlayground() {
         const ux = dx / dist;
         const uy = dy / dist;
 
-        // Start just outside the headline, end just before the card center.
-        const sx = cx + ux * 130;
-        const sy = cy + uy * 78;
+        // Start just outside the headline text (ellipse), end inside the card
+        // so the stroke disappears behind the card edge.
+        const reach = 1 / Math.hypot(ux / 290, uy / 96);
+        const sx = cx + ux * reach;
+        const sy = cy + uy * reach;
         const inset = Math.min(90, dist * 0.22);
         const ex = tx - ux * inset;
         const ey = ty - uy * inset;
@@ -864,7 +877,7 @@ export default function DeskPlayground() {
           <span>RACHIT GARG // MIT MANIPAL</span>
         </div>
         <div className="flex items-center gap-4">
-          <span>PORTFOLIO INDEX · 2026–27</span>
+          <span>PORTFOLIO INDEX</span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-2.5 py-1 text-[10px] tracking-wider text-[#F3EFE9]">
             <span
               className="relative inline-flex h-1.5 w-1.5 items-center justify-center"
@@ -901,9 +914,9 @@ export default function DeskPlayground() {
           className="pointer-events-none absolute left-1/2 top-[46%] z-10 w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 px-6 text-center"
         >
           <p className="mb-4 font-mono text-[10px] tracking-[0.32em] text-[#9A968E]">
-            PORTFOLIO INDEX — 2026–27
+            PORTFOLIO INDEX
           </p>
-          <h1 className="font-serif text-5xl leading-none tracking-tight text-[#F3EFE9] lg:text-7xl">
+          <h1 className="font-serif text-5xl leading-none tracking-[-0.02em] text-[#F3EFE9] lg:text-7xl">
             Rachit Garg
           </h1>
           <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-mono text-[11px] tracking-wide text-[#9A968E]">
@@ -921,6 +934,10 @@ export default function DeskPlayground() {
               ∑
             </span>
           </p>
+          <span
+            aria-hidden="true"
+            className="mx-auto mt-4 block h-px w-16 bg-[#F3EFE9]/20"
+          />
         </div>
 
         {/* Cards */}
@@ -940,15 +957,15 @@ export default function DeskPlayground() {
         <Sticker
           resetKey={resetKey}
           rotate={-6}
-          className="left-[29%] top-[16%] rounded-md bg-[#C8923B] px-3 py-1.5 font-mono text-[10px] font-medium tracking-wider text-[#1B1408]"
+          className="left-[29%] top-[16%] rounded-md bg-[#C9973E] px-3 py-1.5 font-mono text-[10px] font-medium tracking-wider text-[#18140E]"
         >
-          2026–27 JTS
+          STUDENT COUNCIL
         </Sticker>
 
         <Sticker
           resetKey={resetKey}
           rotate={5}
-          className="right-[30%] top-[30%] rounded-md bg-[#D4A359] px-3 py-1.5 font-mono text-[10px] font-medium tracking-wider text-[#221A0A]"
+          className="right-[30%] top-[30%] rounded-md bg-[#C9973E] px-3 py-1.5 font-mono text-[10px] font-medium tracking-wider text-[#18140E]"
         >
           MIT MANIPAL
         </Sticker>
@@ -977,7 +994,7 @@ export default function DeskPlayground() {
           <p className="font-mono text-[10px] tracking-[0.24em] text-[#9A968E]">
             RACHIT GARG // MIT MANIPAL
           </p>
-          <h1 className="mt-3 font-serif text-5xl leading-none tracking-tight text-[#F3EFE9]">
+          <h1 className="mt-3 font-serif text-5xl leading-none tracking-[-0.02em] text-[#F3EFE9]">
             Rachit Garg
           </h1>
           <p className="mt-3 font-mono text-[11px] leading-relaxed text-[#9A968E]">
@@ -995,7 +1012,7 @@ export default function DeskPlayground() {
             transition: { ...SPRING, delay: 0.05 * index },
           };
           const mobileClass =
-            "group relative block w-full rounded-2xl border border-[rgba(243,239,233,0.14)] p-5 text-left shadow-[0_16px_34px_-18px_rgba(0,0,0,0.85)] outline-none focus-visible:ring-2 focus-visible:ring-[#7DA6FF]";
+            "group relative block w-full rounded-2xl border border-[#F3EFE9]/10 p-5 text-left shadow-[0_6px_12px_rgba(0,0,0,0.45),0_20px_44px_rgba(0,0,0,0.55)] outline-none focus-visible:ring-2 focus-visible:ring-[#7DA6FF]";
 
           if (card === "resume") {
             return (

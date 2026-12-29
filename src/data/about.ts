@@ -17,7 +17,7 @@ export const about: About = {
   ],
   quickFacts: [
     "MIT Manipal '29",
-    "Joint Technical Secretary (2026–27)",
+    "Joint Technical Secretary",
     "Bangalore, India",
     "AI / RAG / Full-Stack",
   ],

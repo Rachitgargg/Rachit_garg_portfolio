@@ -54,9 +54,9 @@ export const leadership: LeadershipEntry[] = [
   {
     role: "Joint Technical Secretary",
     org: "Student Council MIT, Manipal",
-    period: "2026 – 2027",
+    period: "2026",
     highlight:
-      "Selected for the 2026–27 Student Council as Joint Technical Secretary of MIT Manipal.",
+      "Selected for the Student Council as Joint Technical Secretary of MIT Manipal.",
   },
   {
     role: "Managing Committee Member",

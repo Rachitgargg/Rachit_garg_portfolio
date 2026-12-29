@@ -57,8 +57,6 @@ const SECTION_META: Record<
 const HAIRLINE = "rgba(243,239,233,0.14)";
 const GITHUB_URL = "https://github.com/Rachitgargg";
 const LINKEDIN_URL = "https://linkedin.com/in/rachit-garg-073186413";
-const PHONE = "+91 7022959880";
-const PHONE_HREF = "tel:+917022959880";
 
 /* Staggered reveal variants for modal content. */
 const listContainer = {
@@ -139,7 +137,7 @@ function ProjectsBody() {
 
                 {isOpen && (
                   <div className="pb-6 md:pl-9">
-                    <p className="text-sm leading-relaxed text-[#F3EFE9]/80">
+                    <p className="text-sm leading-relaxed text-[#B5B0A6]">
                       {project.summary}
                     </p>
 
@@ -170,7 +168,7 @@ function ProjectsBody() {
                       {project.highlights.map((highlight) => (
                         <li
                           key={highlight}
-                          className="flex gap-2.5 text-sm leading-relaxed text-[#F3EFE9]/80"
+                          className="flex gap-2.5 text-sm leading-relaxed text-[#B5B0A6]"
                         >
                           <span
                             className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#2563EB]"
@@ -274,7 +272,7 @@ function ExperienceBody() {
               <motion.li
                 key={highlight}
                 variants={listItem}
-                className="flex gap-3 text-sm leading-relaxed text-[#F3EFE9]/85"
+                className="flex gap-3 text-sm leading-relaxed text-[#B5B0A6]"
               >
                 <span
                   className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#6E9B84]"
@@ -318,7 +316,7 @@ function LeadershipBody() {
               <p className="mt-0.5 font-mono text-[11px] text-[#9A968E]">
                 {entry.org}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-[#F3EFE9]/75">
+              <p className="mt-2 text-sm leading-relaxed text-[#B5B0A6]">
                 {entry.highlight}
               </p>
             </motion.li>
@@ -351,7 +349,7 @@ function LeadershipBody() {
                 <p className="mt-0.5 font-mono text-[11px] text-[#D4A359]">
                   {achievement.event}
                 </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#F3EFE9]/70">
+                <p className="mt-1.5 text-sm leading-relaxed text-[#B5B0A6]">
                   {achievement.detail}
                 </p>
               </div>
@@ -423,7 +421,7 @@ function AboutBody() {
             <motion.p
               key={paragraph}
               variants={listItem}
-              className="text-sm leading-relaxed text-[#F3EFE9]/80"
+              className="text-sm leading-relaxed text-[#B5B0A6]"
             >
               {paragraph}
             </motion.p>
@@ -470,7 +468,7 @@ function AboutBody() {
               <p className="mt-0.5 font-mono text-[11px] text-[#9A968E]">
                 {entry.institution}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-[#F3EFE9]/75">
+              <p className="mt-2 text-sm leading-relaxed text-[#B5B0A6]">
                 {entry.focus}
               </p>
             </motion.li>
@@ -486,7 +484,7 @@ function AboutBody() {
 function ContactBody() {
   return (
     <div className="space-y-6">
-      <p className="max-w-md text-sm leading-relaxed text-[#F3EFE9]/80">
+      <p className="max-w-md text-sm leading-relaxed text-[#B5B0A6]">
         Open to internships, collaborations, and conversations about AI systems,
         RAG pipelines, and full-stack work.
       </p>
@@ -495,16 +493,6 @@ function ContactBody() {
         <CopyEmailButton
           className="group flex w-full items-center justify-between gap-4 rounded-xl border border-[rgba(214,190,150,0.4)] bg-[#3A3022]/70 px-4 py-3.5 font-mono text-sm text-[#F3EFE9] hover:border-[#D6BE96]/70 sm:text-base"
         />
-
-        <a
-          href={PHONE_HREF}
-          className="flex items-center justify-between gap-4 rounded-xl border border-[rgba(243,239,233,0.14)] bg-[#F3EFE9]/[0.04] px-4 py-3.5 font-mono text-sm text-[#F3EFE9] transition-colors hover:border-[#D6BE96]/60 sm:text-base"
-        >
-          <span>{PHONE}</span>
-          <span className="font-mono text-[10px] tracking-[0.18em] text-[#9A968E]">
-            CALL
-          </span>
-        </a>
       </div>
 
       <div className="flex flex-wrap gap-3 border-t border-[rgba(243,239,233,0.14)] pt-5">
