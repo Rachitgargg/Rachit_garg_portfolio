@@ -62,7 +62,7 @@ export const projects: Project[] = [
       "GSAP",
       "Zustand",
     ],
-    metric: "200+ TechTatva participants",
+    metric: "222 TechTatva participants",
     year: "2026",
     summary:
       "Multi-zone interactive 3D gaming and CTF platform built for MIT Manipal's annual technical fest (TechTatva, Cognitia category), spanning Blue and Purple Zones with backend integration.",
