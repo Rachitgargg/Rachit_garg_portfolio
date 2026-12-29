@@ -40,8 +40,7 @@ export const experience: ExperienceEntry[] = [
   {
     role: "Technical Intern",
     org: "Acceleron Labs",
-    // NOTE: Double-check this year. The resume PDF printed "Dec 2026 Jan 2026".
-    period: "Dec 2025 – Jan 2026",
+    period: "Dec 2026 – Jan 2027",
     highlights: [
       "Administered Ubuntu and RHEL 9.8 environments across local virtual machines and remote Linux server infrastructure.",
       "Practiced core Linux administration: user/group management, file permissions, process monitoring, systemd service management, and package management via CLI.",
