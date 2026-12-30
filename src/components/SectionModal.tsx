@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
-import { ArrowUpRight, ChevronDown, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Phone, X } from "lucide-react";
 import { projects } from "@/data/projects";
 import {
   achievements,
@@ -57,6 +57,9 @@ const SECTION_META: Record<
 const HAIRLINE = "rgba(243,239,233,0.14)";
 const GITHUB_URL = "https://github.com/Rachitgargg";
 const LINKEDIN_URL = "https://linkedin.com/in/rachit-garg-073186413";
+const PHONE = "+91 7022959880";
+const PHONE_HREF = "tel:+917022959880";
+const LOCATION = "Bangalore, Karnataka, India";
 
 /* Staggered reveal variants for modal content. */
 const listContainer = {
@@ -493,6 +496,14 @@ function ContactBody() {
         <CopyEmailButton
           className="group flex w-full items-center justify-between gap-4 rounded-xl border border-[rgba(214,190,150,0.4)] bg-[#3A3022]/70 px-4 py-3.5 font-mono text-sm text-[#F3EFE9] hover:border-[#D6BE96]/70 sm:text-base"
         />
+        <a
+          href={PHONE_HREF}
+          className="flex w-full items-center justify-between gap-4 rounded-xl border border-[rgba(214,190,150,0.4)] bg-[#3A3022]/70 px-4 py-3.5 font-mono text-sm text-[#F3EFE9] transition-colors hover:border-[#D6BE96]/70 sm:text-base"
+        >
+          <span>{PHONE}</span>
+          <Phone className="h-4 w-4 text-[#D6BE96]" aria-hidden="true" />
+        </a>
+        <p className="font-mono text-xs text-[#9A968E]">{LOCATION}</p>
       </div>
 
       <div className="flex flex-wrap gap-3 border-t border-[rgba(243,239,233,0.14)] pt-5">
